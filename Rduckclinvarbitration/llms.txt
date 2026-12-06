@@ -362,6 +362,8 @@ provided by NCBI.
 - [`rclinvarbitration_reproduce_clinvarbitration_parquet()`](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/reference/rclinvarbitration_reproduce_clinvarbitration_parquet.md)
   : Reproduce ClinVarbitration decisions from archived ClinVar flat
   files
+- [`rclinvarbitration_export_benchmark_handoff()`](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/reference/rclinvarbitration_export_benchmark_handoff.md)
+  : Export a receipt-bound ClinVar/PubMed temporal benchmark handoff
 - [`rclinvarbitration_publish_ducklake()`](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/reference/rclinvarbitration_publish_ducklake.md)
   : Publish a tidy ClinVar evidence export to DuckLake
 
