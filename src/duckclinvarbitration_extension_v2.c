@@ -1,4 +1,4 @@
-/* RClinVarbitration DuckDB extension: stable C API v2 host
+/* Rduckclinvarbitration DuckDB extension: stable C API v2 host
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * This translation unit targets DuckDB's stable C extension API v2
@@ -27,7 +27,7 @@
 
 #if !defined(DUCKDB_EXTENSION_HEADER_VERSION) || DUCKDB_EXTENSION_HEADER_VERSION != 2 || \
     !defined(DUCKDB_V2_API_VERSION_MAJOR) || DUCKDB_V2_API_VERSION_MAJOR != 2
-#error "RClinVarbitration requires the DuckDB C API v2 SDK (duckdb_extension_v2.h)"
+#error "Rduckclinvarbitration requires the DuckDB C API v2 SDK (duckdb_extension_v2.h)"
 #endif
 
 DUCKDB_EXTENSION_EXTERN
@@ -58,7 +58,7 @@ static void rclinv2_set_error(duckdb_v2_error_info_handle target, DUCKDB_V2_ERRO
  * own owned slot, whose detail is copied into the callback handle. */
 static void rclinv2_copy_error(duckdb_v2_error_info_handle target, DUCKDB_V2_ERROR code,
                                duckdb_v2_error_info_handle source) {
-    duckdb_v2_str text = rclinv2_view("RClinVarbitration DuckDB C API v2 call failed");
+    duckdb_v2_str text = rclinv2_view("Rduckclinvarbitration DuckDB C API v2 call failed");
     if (source) {
         (void)duckdb_v2_error_info_get_text(source, &text);
     }

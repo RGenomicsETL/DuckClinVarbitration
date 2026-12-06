@@ -27,7 +27,7 @@ dir.create(temporary_directory, recursive = TRUE, showWarnings = FALSE)
 
 library(DBI)
 library(duckdb)
-library(RClinVarbitration)
+library(Rduckclinvarbitration)
 
 con <- dbConnect(duckdb(
   dbdir = database,
@@ -129,7 +129,7 @@ values <- c(
   memory_limit = memory_limit,
   threads = threads,
   preserve_insertion_order = "false",
-  rclinvarbitration_version = as.character(packageVersion("RClinVarbitration")),
+  rclinvarbitration_version = as.character(packageVersion("Rduckclinvarbitration")),
   duckdb_version = as.character(packageVersion("duckdb")),
   r_version = as.character(getRversion()),
   sysname = unname(Sys.info()[["sysname"]]),

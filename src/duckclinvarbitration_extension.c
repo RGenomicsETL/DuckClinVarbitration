@@ -1,4 +1,4 @@
-/* RClinVarbitration DuckDB extension
+/* Rduckclinvarbitration DuckDB extension
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * libxml2 performs one forward scan of a ClinVar VCV XML/XML.GZ release.

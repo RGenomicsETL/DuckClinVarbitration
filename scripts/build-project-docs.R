@@ -53,7 +53,7 @@ for (source in source_docs) {
   markdown <- readLines(source, warn = FALSE, encoding = "UTF-8")
   markdown <- gsub(
     "../inst/audits/",
-    "https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/",
+    "https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/",
     markdown, fixed = TRUE
   )
   markdown <- gsub(

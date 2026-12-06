@@ -5,10 +5,10 @@ The standalone DuckDB C extension in `src/` exposes
 `rclinvarbitration_pubmed_xml_rows` to any DuckDB client. Its pinned headers
 are in `duckdb_capi/`; its SQL tests are in `test/sql/`. It performs forward
 XML scanning, not schema creation, download or publication. The R front end
-in `r/RClinVarbitration/` stages these C sources with `bootstrap.R`, then
+in `r/Rduckclinvarbitration/` stages these C sources with `bootstrap.R`, then
 builds version-specific package artifacts using host libxml2 and zlib.
 
-RClinVarbitration owns ClinVar source facts, release identity, disease/allele
+Rduckclinvarbitration owns ClinVar source facts, release identity, disease/allele
 arbitration, and source XML ingestion/publication for literature linked to
 clinical interpretation.
 

@@ -5,12 +5,12 @@
 suppressPackageStartupMessages({
   library(DBI)
   library(duckdb)
-  library(RClinVarbitration)
+  library(Rduckclinvarbitration)
 })
 
 cache <- Sys.getenv(
   "RCLINVAR_AUDIT_CACHE",
-  file.path(tools::R_user_dir("RClinVarbitration", "cache"))
+  file.path(tools::R_user_dir("Rduckclinvarbitration", "cache"))
 )
 repo <- normalizePath(Sys.getenv("RCLINVAR_AUDIT_REPO", "."), mustWork = TRUE)
 audit_dir <- file.path(repo, "inst", "audits")

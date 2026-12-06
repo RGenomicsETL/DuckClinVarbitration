@@ -4,7 +4,7 @@ if (!requireNamespace("pkgdown", quietly = TRUE)) {
   stop("Package 'pkgdown' is required", call. = FALSE)
 }
 
-package_dirs <- "r/RClinVarbitration"
+package_dirs <- "r/Rduckclinvarbitration"
 
 unlink("_site", recursive = TRUE)
 dir.create("_site", recursive = TRUE, showWarnings = FALSE)

@@ -1,0 +1,285 @@
+---
+title: "Storage, caching, and full-release performance"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Storage, caching, and full-release performance}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## What is cached?
+
+Rduckclinvarbitration uses several distinct forms of reuse. Calling all of them a
+"cache" hides important lifecycle differences.
+
+### Download cache
+
+`rclinvarbitration_download_clinvar()` stores official NCBI files under
+`tools::R_user_dir("Rduckclinvarbitration", "cache")` by default. It accepts either
+`release = "latest"` or a specific monthly archive such as `"2026-03"`.
+
+```r
+latest <- rclinvarbitration_download_clinvar("latest")
+archived <- rclinvarbitration_download_clinvar("2026-03")
+```
+
+The downloader fetches NCBI's MD5 sidecar for VCV XML and for current flat
+files. A matching local file is reused. A stale or corrupt file is replaced
+only after a complete temporary download passes its checksum. NCBI does not
+publish adjacent MD5 sidecars for archived flat files, so those files are
+reused by name unless `overwrite = TRUE`.
+
+`latest` is a mutable remote alias. For an auditable run, retain the returned
+URL and MD5 and assign an immutable `release_id`; selecting an explicit monthly
+archive is preferable.
+
+### Exact DuckDB extension artifacts
+
+At package installation, the native C source is built separately for every
+supported DuckDB version. `rclinvarbitration_enable()` selects the artifact
+whose embedded DuckDB version and exact `PRAGMA platform` value match the active
+connection. Windows packages include both `windows_amd64` and R-devel's
+`windows_amd64_mingw` metadata identities over the same Rtools/MinGW machine
+code because DuckDB validates that identity literally. This is package-owned
+compatibility material, not downloaded code and not a cache that silently
+falls back to another DuckDB ABI.
+
+### Persistent relational release store
+
+A file-backed DuckDB database is the durable, queryable conversion of either
+the flat reports or VCV XML. Both import paths write one scalar `clinvar` table;
+ordinary queries do not rescan or decompress the source files. Multiple
+`release_id` values may coexist in one database. The `clinvar_releases` row
+records completion and source identity.
+
+```r
+library(DBI)
+library(duckdb)
+
+xml <- rclinvarbitration_download_clinvar("2026-03")
+db <- file.path(tools::R_user_dir("Rduckclinvarbitration", "data"), "clinvar.duckdb")
+dir.create(dirname(db), recursive = TRUE, showWarnings = FALSE)
+con <- dbConnect(duckdb(
+  dbdir = db,
+  config = list(
+    allow_unsigned_extensions = "true",
+    memory_limit = "2GB",
+    preserve_insertion_order = "false",
+    threads = "2"
+  )
+))
+rclinvarbitration_enable(con)
+rclinvarbitration_import_xml(con, xml, release_id = "ncbi-vcv-2026-03")
+```
+
+Passing the downloader's returned vector directly lets the importer retain its
+URL and digest metadata. Extracting only the bare character path drops that R
+attribute; `source_url` and `source_md5` can then be supplied explicitly.
+
+## Import lifecycle
+
+The conversion has four phases:
+
+```text
+XML.GZ forward scan
+  -> temporary compact entity relation
+  -> scalar clinvar rows, appended in record-kind blocks
+  -> clinvar_releases completion marker
+  -> temporary relation dropped
+```
+
+The native table function performs one forward libxml2 scan and streaming gzip
+decompression. It emits one compact temporary row per selected entity. SQL
+projects that staging row into the scalar columns of `clinvar` without an EAV
+pivot, XML DOM, or R data-frame copy. The temporary parser payload is not part
+of the stored or exported schema.
+
+The staging relation is temporary. DuckDB may spill it to `temp_directory`
+under the configured memory limit, but its high-water mark is not retained as
+free blocks in the durable ClinVar database. Configure both the database and
+temporary directory with enough headroom for the conversion.
+
+The flat importer has a different bounded execution plan. It projects one
+`record_kind` at a time into the same `clinvar` table. This releases the large
+coordinate-deduplication, submission, and policy states between projections
+instead of keeping every branch of one large union live concurrently.
+`record_key`, not physical insertion order, is the row identity.
+
+Public relations commit independently so one enormous transaction is not held
+for the complete release. The release-catalogue marker is inserted only after
+all projections succeed. An R error removes partial rows and drops staging. If the process is killed so
+abruptly that cleanup cannot run, no completion marker exists; a later import
+drops stale staging and clears partial rows for the same `release_id` before
+writing the release again.
+
+`replace = TRUE` stages and validates the XML scan before deleting the existing
+release. A scan failure therefore leaves the previous complete release intact.
+A later projection failure is cleaned up and does not restore the replaced
+rows, so production publication should use a new immutable release ID and
+switch consumers only after success.
+
+## What remains virtual?
+
+Compatibility relations such as `clinvar_scv_assertions` and derived relations
+such as `clinvar_policy_decisions`, `clinvar_gene_summaries`, and
+`clinvar_semantic_documents` are SQL views. DuckDB plans them against the one
+stored `clinvar` table on each query.
+
+For repeated delivery workloads, explicitly materialize a release- and
+policy-versioned result to Parquet, a DuckDB table, or DuckLake. Do not replace
+the auditable source tables with only the final classification label.
+
+The package deliberately avoids ART indexes on the release-scale table. Their
+build and maintenance memory cost is undesirable during ingestion; analytical
+filters, scans, joins, Parquet statistics, and downstream materializations are
+the intended execution path.
+
+DuckDB's buffer manager may retain recently read blocks in process memory and
+spill intermediates to `temp_directory`. That runtime buffer cache is managed
+by DuckDB and disappears when the process exits. It is different from the
+durable database and the NCBI download cache.
+
+## Measured complete-release conversions
+
+The two official source products serve different purposes and are measured
+separately. The committed receipts are
+`inst/benchmarks/full-flat-release-2026-03.dcf` and
+`inst/benchmarks/full-release-2026-07-02.dcf`.
+
+```{r full-release-receipts, echo=FALSE}
+receipt_path <- function(name) {
+  candidates <- c(
+    file.path("inst", "benchmarks", name),
+    file.path("..", "inst", "benchmarks", name),
+    system.file("benchmarks", name, package = "Rduckclinvarbitration")
+  )
+  candidates[file.exists(candidates)][1L]
+}
+read_receipt <- function(name) as.list(read.dcf(receipt_path(name))[1L, ])
+format_count <- function(value) {
+  format(as.numeric(value), big.mark = ",", scientific = FALSE, trim = TRUE)
+}
+format_decimal <- function(value, digits) {
+  formatC(as.numeric(value), format = "f", digits = digits, big.mark = ",")
+}
+flat_receipt <- read_receipt("full-flat-release-2026-03.dcf")
+xml_receipt <- read_receipt("full-release-2026-07-02.dcf")
+receipt_value <- function(receipt, field, formatter = format_count) {
+  formatter(receipt[[field]])
+}
+receipt_pair <- function(receipt, left, right) {
+  paste(
+    receipt_value(receipt, left),
+    receipt_value(receipt, right),
+    sep = " / "
+  )
+}
+benchmark_summary <- data.frame(
+  Measurement = c(
+    "Compressed source",
+    "Import wall time",
+    "Unique stored facts",
+    "Durable DuckDB file",
+    "Bytes per stored fact",
+    "Peak process RSS",
+    "GRCh38 raw / VCF locations",
+    "GRCh37 raw / VCF locations",
+    "Duplicate `record_key` values",
+    "Nested durable columns"
+  ),
+  `March 2026 flat reports` = c(
+    paste(
+      format_count(
+        as.numeric(flat_receipt$submission_bytes) +
+          as.numeric(flat_receipt$variant_bytes)
+      ),
+      "bytes"
+    ),
+    paste(format_decimal(flat_receipt$elapsed_seconds, 3L), "sec"),
+    receipt_value(flat_receipt, "total_rows"),
+    paste(receipt_value(flat_receipt, "database_bytes"), "bytes"),
+    format_decimal(
+      as.numeric(flat_receipt$database_bytes) /
+        as.numeric(flat_receipt$total_rows),
+      2L
+    ),
+    paste(receipt_value(flat_receipt, "peak_rss_kib"), "KiB"),
+    receipt_pair(
+      flat_receipt, "raw_location_rows_grch38", "vcf_rows_grch38"
+    ),
+    receipt_pair(
+      flat_receipt, "raw_location_rows_grch37", "vcf_rows_grch37"
+    ),
+    receipt_value(flat_receipt, "duplicate_record_keys"),
+    receipt_value(flat_receipt, "nested_columns")
+  ),
+  `2 July 2026 VCV XML` = c(
+    paste(receipt_value(xml_receipt, "source_bytes"), "bytes"),
+    paste(format_decimal(xml_receipt$elapsed_seconds, 3L), "sec"),
+    receipt_value(xml_receipt, "total_rows"),
+    paste(receipt_value(xml_receipt, "database_bytes"), "bytes"),
+    format_decimal(
+      as.numeric(xml_receipt$database_bytes) /
+        as.numeric(xml_receipt$total_rows),
+      2L
+    ),
+    paste(receipt_value(xml_receipt, "peak_rss_kib"), "KiB"),
+    receipt_pair(xml_receipt, "raw_location_rows_grch38", "vcf_rows_grch38"),
+    receipt_pair(xml_receipt, "raw_location_rows_grch37", "vcf_rows_grch37"),
+    receipt_value(xml_receipt, "duplicate_record_keys"),
+    receipt_value(xml_receipt, "nested_columns")
+  ),
+  check.names = FALSE
+)
+knitr::kable(benchmark_summary, align = c("l", "r", "r"))
+```
+
+The flat total includes
+`r format_count(flat_receipt$rows_decision)` stored policy decisions. XML
+stores source facts only; its
+`r format_count(xml_receipt$virtual_policy_decision_rows)` derived allele
+decisions remain virtual until an explicit publication. A tidy XML publication
+with those decisions therefore contains
+`r format_count(xml_receipt$published_rows_with_policy_decisions)` rows. That
+cardinality is not itself a DuckDB concern.
+Keeping GRCh37 and GRCh38 coordinates, exact sequence accessions, alternate
+placements, separate X/Y placements, and source locations without usable VCF
+tuples is the more important property.
+
+Both runs used DuckDB `r flat_receipt$duckdb_version` on Linux, an
+`r flat_receipt$cpu`, `r flat_receipt$threads` DuckDB threads, a
+`r flat_receipt$memory_limit` DuckDB memory limit, and
+`preserve_insertion_order = false`. A DuckDB memory limit is not a process RSS
+limit: native parsing, compression, allocators, and other process memory remain
+outside the configured buffer budget.
+
+The XML measurement reused database blocks released by an immediately
+preceding failed policy-materialization experiment, and both runs used a warm
+filesystem cache. The final XML checkpoint had
+`r format_count(xml_receipt$database_used_blocks)` live and
+`r format_count(xml_receipt$database_free_blocks)` free
+`r format_count(as.numeric(xml_receipt$database_block_size) / 1024)`-KiB
+blocks. These are observed engineering measurements, not cold-cache or
+cross-machine guarantees.
+
+The timed scope is the import function. Connection creation, package loading,
+final `CHECKPOINT`, and process startup are excluded. Complete process times
+were `r format_decimal(flat_receipt$complete_process_elapsed_seconds, 2L)`
+seconds for the flat reports and
+`r format_decimal(xml_receipt$complete_process_elapsed_seconds, 2L)` seconds
+for XML.
+
+Run the benchmark with:
+
+```sh
+CLINVAR_DUCKDB_MEMORY_LIMIT=8GB \
+CLINVAR_DUCKDB_THREADS=4 \
+Rscript tools/benchmark_full_release.R \
+  ClinVarVCVRelease_2026-03.xml.gz \
+  clinvar-2026-03.duckdb \
+  ncbi-vcv-2026-03 \
+  clinvar-2026-03-benchmark.dcf
+```
+
+Use `/usr/bin/time -v` or the platform equivalent around that command when an
+operating-system peak-RSS measurement is required.

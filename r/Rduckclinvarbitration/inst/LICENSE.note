@@ -1,0 +1,59 @@
+# Rduckclinvarbitration source notices
+
+## DuckDB C extension headers
+
+`inst/ext/duckdb_capi/v1.5.0/` through `v1.5.6/` contain the exact DuckDB
+C extension headers for every bundled artifact. Each pinned upstream revision
+and repaired-header checksum is recorded in that version's
+`duckdb_headers.json`. `v1.5.0` through `v1.5.5` build `C_STRUCT_UNSTABLE`
+artifacts; `v1.5.6` is the stable C API floor (see `stable_capi.txt`) and builds
+a `C_STRUCT` artifact that also serves the DuckDB v2.0 line.
+
+`inst/ext/duckdb_capi_v2/` holds the pinned DuckDB stable C API v2 SDK
+(`duckdb_v2.h`, `duckdb_extension_v2.h`); its upstream revision is recorded in
+`REVISION` and its header checksums in `duckdb_headers.json`. The v2 host builds
+a `C_STRUCT` artifact recording C API `v2.0.0`. DuckDB is licensed under the MIT
+License.
+
+## libxml2
+
+The R package links host libxml2 and zlib through `pkg-config`; it does not
+bundle either library. libxml2 is MIT-licensed and zlib uses the zlib license.
+The extension reads XML through libxml2's forward-reader API and compressed
+input through zlib.
+
+## ClinVarbitration decision policy
+
+The SQL decision policy is an attributed disease-specific adaptation of
+Centre for Population Genomics ClinVarbitration 2.2.11, pinned to upstream
+commit `658b9f241eb2d43aa11214b153b19c1e18a16337` at
+`https://github.com/populationgenomics/clinvarbitration`.
+
+MIT License
+
+Copyright (c) 2022 Centre for Population Genomics
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## ClinVar test fixture
+
+`inst/extdata/VCV_XML_VCV000091629.xml.gz` is the public NCBI ClinVar sample
+`VCV_XML_VCV000091629.xml`, downloaded from
+`https://ftp.ncbi.nlm.nih.gov/pub/clinvar/xml/sample_xml/` and gzip-compressed
+unchanged for exercising the production XML.GZ scan path.

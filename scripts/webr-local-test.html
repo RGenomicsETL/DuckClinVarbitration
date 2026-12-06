@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RClinVarbitration webR smoke test</title>
+  <title>Rduckclinvarbitration webR smoke test</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
     pre { background: #f6f8fa; padding: 1rem; overflow: auto; white-space: pre-wrap; }
@@ -11,7 +11,7 @@
   </style>
 </head>
 <body>
-  <h1>RClinVarbitration webR smoke test</h1>
+  <h1>Rduckclinvarbitration webR smoke test</h1>
   <p>Installs the locally built webR package, loads its version-matched DuckDB side module, and imports the bundled compressed ClinVar fixture into relational DuckDB.</p>
   <button id="run">Run smoke test</button>
   <pre id="log">Idle</pre>
@@ -39,11 +39,11 @@
     }
 
     async function parseVersion() {
-      const response = await fetch("/r/RClinVarbitration/DESCRIPTION", { cache: "no-store" });
+      const response = await fetch("/r/Rduckclinvarbitration/DESCRIPTION", { cache: "no-store" });
       if (!response.ok) throw new Error(`Failed to fetch DESCRIPTION: ${response.status}`);
       const text = await response.text();
       const match = text.match(/^Version:\s*(.+)$/m);
-      if (!match) throw new Error("Could not parse RClinVarbitration version");
+      if (!match) throw new Error("Could not parse Rduckclinvarbitration version");
       return match[1].trim();
     }
 
@@ -64,19 +64,19 @@
       logNode.textContent = "";
       try {
         const version = await parseVersion();
-        log(`RClinVarbitration version ${version}`);
+        log(`Rduckclinvarbitration version ${version}`);
         const webR = new WebR();
         await webR.init();
         const shelter = await new webR.Shelter();
-        const repo = `${location.origin}/r/RClinVarbitration/webr-repo`;
+        const repo = `${location.origin}/r/Rduckclinvarbitration/webr-repo`;
 
-        await capture(shelter, `options(webr_pkg_repos = c(RClinVarbitrationLocal = '${repo}', CRAN = 'https://repo.r-wasm.org/'))`);
-        await capture(shelter, "webr::install(c('duckdb', 'RClinVarbitration'), repos = getOption('webr_pkg_repos'))");
+        await capture(shelter, `options(webr_pkg_repos = c(RduckclinvarbitrationLocal = '${repo}', CRAN = 'https://repo.r-wasm.org/'))`);
+        await capture(shelter, "webr::install(c('duckdb', 'Rduckclinvarbitration'), repos = getOption('webr_pkg_repos'))");
         await capture(shelter, `
           library(DBI)
           library(duckdb)
-          library(RClinVarbitration)
-          fixture <- system.file('extdata', 'VCV_XML_VCV000091629.xml.gz', package = 'RClinVarbitration')
+          library(Rduckclinvarbitration)
+          fixture <- system.file('extdata', 'VCV_XML_VCV000091629.xml.gz', package = 'Rduckclinvarbitration')
           stopifnot(nzchar(fixture), file.exists(fixture))
           con <- DBI::dbConnect(duckdb::duckdb(config = list(allow_unsigned_extensions = 'true')))
           stopifnot(DBI::dbGetQuery(con, 'SELECT 1 AS ok')$ok[[1]] == 1L)

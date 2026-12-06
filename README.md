@@ -5,7 +5,7 @@
 
 [![Extension CI](https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/extension.yml/badge.svg)](https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/extension.yml)
 [![Site](https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/pkgdown.yaml/badge.svg)](https://rgenomicsetl.github.io/DuckClinVarbitration/)
-[![r-universe](https://rgenomicsetl.r-universe.dev/badges/RClinVarbitration)](https://rgenomicsetl.r-universe.dev/RClinVarbitration)
+[![r-universe](https://rgenomicsetl.r-universe.dev/badges/Rduckclinvarbitration)](https://rgenomicsetl.r-universe.dev/Rduckclinvarbitration)
 
 ClinVar is a ledger of submissions, and they often disagree. One variant can carry a decades-old
 consortium record, a handful of clinical-laboratory submissions and an expert
@@ -18,7 +18,7 @@ otherwise requires a 60/20 majority.
 
 DuckClinVarbitration runs that policy inside DuckDB. A small C extension streams
 ClinVar VCV XML and PubMed XML into relations any DuckDB client can query; the R
-front end, [RClinVarbitration](https://rgenomicsetl.github.io/DuckClinVarbitration/RClinVarbitration/),
+front end, [Rduckclinvarbitration](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/),
 imports complete releases, applies the pinned policy and publishes versioned
 results. Every decision stays joined to the submissions that produced it.
 
@@ -26,10 +26,10 @@ results. Every decision stays joined to the submissions that produced it.
 
 | Measure                                         | Result                                                                                                                                                                                      |
 |:------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Agreement with upstream ClinVarbitration 2.2.11 | **4,125,389** GRCh38 alleles, **0** classification or star differences ([oracle](r/RClinVarbitration/inst/audits/march-2026-flat-exact-oracle.dcf))                                         |
-| Full VCV XML release, ncbi-vcv-2026-07-02       | 5.8 GB gzipped XML to **109,372,736** scalar facts in 28.5 min, 4 threads, 0 duplicate keys ([receipt](r/RClinVarbitration/inst/benchmarks/full-release-2026-07-02.dcf))                    |
-| Flat summary reports, ncbi-flat-2026-03         | **38,596,056** rows, 4,124,600 allele decisions, in 3.7 min ([receipt](r/RClinVarbitration/inst/benchmarks/full-flat-release-2026-03.dcf))                                                  |
-| XML against flat decisions                      | 4,125,382 shared alleles; all 377 differences classified with source-row receipts ([audit](r/RClinVarbitration/inst/audits/march-2026-xml-flat-differential.dcf), [errata](docs/ERRATA.md)) |
+| Agreement with upstream ClinVarbitration 2.2.11 | **4,125,389** GRCh38 alleles, **0** classification or star differences ([oracle](r/Rduckclinvarbitration/inst/audits/march-2026-flat-exact-oracle.dcf))                                         |
+| Full VCV XML release, ncbi-vcv-2026-07-02       | 5.8 GB gzipped XML to **109,372,736** scalar facts in 28.5 min, 4 threads, 0 duplicate keys ([receipt](r/Rduckclinvarbitration/inst/benchmarks/full-release-2026-07-02.dcf))                    |
+| Flat summary reports, ncbi-flat-2026-03         | **38,596,056** rows, 4,124,600 allele decisions, in 3.7 min ([receipt](r/Rduckclinvarbitration/inst/benchmarks/full-flat-release-2026-03.dcf))                                                  |
+| XML against flat decisions                      | 4,125,382 shared alleles; all 377 differences classified with source-row receipts ([audit](r/Rduckclinvarbitration/inst/audits/march-2026-xml-flat-differential.dcf), [errata](docs/ERRATA.md)) |
 
 Upstream runs on Python, Hail, Nextflow and bcftools. Here it is one DuckDB
 database and a C extension built on libxml2’s streaming reader.
@@ -46,7 +46,7 @@ SELECT rclinvar_json_field(fields_json, 'scv_accession')       AS scv,
        rclinvar_json_field(fields_json, 'classification')      AS classification,
        rclinvar_json_field(fields_json, 'review_status')       AS review_status,
        rclinvar_json_field(fields_json, 'date_last_evaluated') AS evaluated
-FROM clinvar_xml_entities('r/RClinVarbitration/inst/extdata/VCV_XML_VCV000091629.xml.gz')
+FROM clinvar_xml_entities('r/Rduckclinvarbitration/inst/extdata/VCV_XML_VCV000091629.xml.gz')
 WHERE entity_type = 'scv_assertion'
 ORDER BY evaluated;
 ```
@@ -70,13 +70,13 @@ reports the decision together with the counts behind it:
 
 ``` r
 library(DBI)
-library(RClinVarbitration)
+library(Rduckclinvarbitration)
 
 con <- dbConnect(duckdb::duckdb(config = list(allow_unsigned_extensions = "true")))
 rclinvarbitration_enable(con)
 rclinvarbitration_init(con)
 invisible(rclinvarbitration_import_xml(
-  con, "r/RClinVarbitration/inst/extdata/VCV_XML_VCV000091629.xml.gz",
+  con, "r/Rduckclinvarbitration/inst/extdata/VCV_XML_VCV000091629.xml.gz",
   release_id = "fixture"
 ))
 
@@ -96,28 +96,28 @@ dbGetQuery(con, "
 `clinvar_policy_decisions` gives the same answer per disease, and
 `rclinvarbitration_disease_release_transitions()` lists the alleles whose
 decision changed between two releases. The [algorithm
-article](https://rgenomicsetl.github.io/DuckClinVarbitration/RClinVarbitration/articles/arbitration-algorithm.html)
+article](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/articles/arbitration-algorithm.html)
 walks through every rule, including where this package follows upstream’s
 documented intent rather than its code.
 
 ## Literature with history
 
 PubMed ships a baseline and then daily updates that revise and delete records.
-The scanner keeps each version as a row; RClinVarbitration stacks them into
+The scanner keeps each version as a row; Rduckclinvarbitration stacks them into
 `pubmed_*_as_of(source)` views, so an analysis can ask what the literature
 looked like at any source cutoff.
 
 ```sql
 SELECT 'baseline' AS source, pmid, article_title, is_deleted
-FROM rclinvarbitration_pubmed_xml_rows('r/RClinVarbitration/inst/extdata/pubmed_baseline_fixture.xml')
+FROM rclinvarbitration_pubmed_xml_rows('r/Rduckclinvarbitration/inst/extdata/pubmed_baseline_fixture.xml')
 WHERE entity_type = 'article'
 UNION ALL
 SELECT 'update', pmid, article_title, is_deleted
-FROM rclinvarbitration_pubmed_xml_rows('r/RClinVarbitration/inst/extdata/pubmed_update_fixture.xml')
+FROM rclinvarbitration_pubmed_xml_rows('r/Rduckclinvarbitration/inst/extdata/pubmed_update_fixture.xml')
 WHERE entity_type = 'article'
 UNION ALL
 SELECT 'delete', pmid, article_title, is_deleted
-FROM rclinvarbitration_pubmed_xml_rows('r/RClinVarbitration/inst/extdata/pubmed_delete_fixture.xml')
+FROM rclinvarbitration_pubmed_xml_rows('r/Rduckclinvarbitration/inst/extdata/pubmed_delete_fixture.xml')
 WHERE entity_type = 'article';
 ```
 
@@ -136,7 +136,7 @@ WHERE entity_type = 'article';
 |                                                                                                                      | Owns                                                                                                                                              |
 |:---------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------|
 | `duckclinvarbitration` extension (`src/`)                                                                            | `clinvar_xml_entities(path)`, `rclinvarbitration_pubmed_xml_rows(path)`, `rclinvar_json_field(json, key)`: forward XML scanning, nothing else     |
-| [RClinVarbitration](https://rgenomicsetl.github.io/DuckClinVarbitration/RClinVarbitration/) (`r/RClinVarbitration/`) | release download and import, the pinned policy, release transitions, Parquet and [DuckLake](https://ducklake.select/) publication, PubMed history |
+| [Rduckclinvarbitration](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/) (`r/Rduckclinvarbitration/`) | release download and import, the pinned policy, release transitions, Parquet and [DuckLake](https://ducklake.select/) publication, PubMed history |
 | [ducksemantics](https://github.com/RGenomicsETL/ducksemantics)                                                       | retrieval and grounding over the evidence and literature relations                                                                                |
 
 Known deviations from upstream and from ClinVar itself are recorded, with
@@ -153,7 +153,7 @@ duckdb -unsigned -c "LOAD 'build/release/duckclinvarbitration.duckdb_extension'"
 
 The DuckDB CLI must match the extension’s pinned DuckDB version. `make readme`
 renders this file with the official CLI in `build/tools/duckdb` (override with
-`DUCKDB_CLI`) and the R package installed from `r/RClinVarbitration`.
+`DUCKDB_CLI`) and the R package installed from `r/Rduckclinvarbitration`.
 
 ## License
 

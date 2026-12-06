@@ -6,7 +6,7 @@ PORT=${PORT:-8000}
 HOST=${HOST:-127.0.0.1}
 WEBR_IMAGE=${WEBR_IMAGE:-ghcr.io/r-wasm/webr:main}
 ARTIFACT_ROOT=${ARTIFACT_ROOT:-${ROOT_DIR}/.webr-local-artifacts}
-PACKAGE=RClinVarbitration
+PACKAGE=Rduckclinvarbitration
 
 mkdir -p "${ARTIFACT_ROOT}"
 
@@ -14,11 +14,11 @@ echo "Building ${PACKAGE} webR artifact with ${WEBR_IMAGE}..."
 docker run --rm -v "${ROOT_DIR}:/work" -w "/work/r/${PACKAGE}" "${WEBR_IMAGE}" bash -lc '
 set -eu
 Rscript bootstrap.R ../..
-rm -rf RClinVarbitration.Rcheck README.html inst/ext/build
+rm -rf Rduckclinvarbitration.Rcheck README.html inst/ext/build
 R CMD build --no-build-vignettes .
 Rscript -e "if (!requireNamespace(\"pak\", quietly = TRUE)) install.packages(\"pak\", repos = \"https://repo.r-wasm.org/\")"
 Rscript -e "pak::pak(\"r-wasm/rwasm\", ask = FALSE)"
-Rscript -e "version <- read.dcf(\"DESCRIPTION\")[1, \"Version\"]; rwasm::build(sprintf(\"./RClinVarbitration_%s.tar.gz\", version))"
+Rscript -e "version <- read.dcf(\"DESCRIPTION\")[1, \"Version\"]; rwasm::build(sprintf(\"./Rduckclinvarbitration_%s.tar.gz\", version))"
 '
 
 VERSION=$(Rscript -e "cat(read.dcf('${ROOT_DIR}/r/${PACKAGE}/DESCRIPTION')[1, 'Version'])")
@@ -47,7 +47,7 @@ cp -f "${ROOT_DIR}/scripts/webr-local-test.html" "${SITE_ROOT}/scripts/webr-loca
 RCLINVAR_DESCRIPTION="${ROOT_DIR}/r/${PACKAGE}/DESCRIPTION" RCLINVAR_VERSION="${VERSION}" RCLINVAR_REPO_ROOT="${REPO_ROOT}" RCLINVAR_WEBR_R_SERIES="${WEBR_R_SERIES}" Rscript - <<'RS'
 desc <- read.dcf(Sys.getenv('RCLINVAR_DESCRIPTION'))
 fields <- as.list(desc[1, , drop = TRUE])
-fields$File <- sprintf('RClinVarbitration_%s.tgz', Sys.getenv('RCLINVAR_VERSION'))
+fields$File <- sprintf('Rduckclinvarbitration_%s.tgz', Sys.getenv('RCLINVAR_VERSION'))
 db <- as.data.frame(fields, stringsAsFactors = FALSE, check.names = FALSE)
 mat <- as.matrix(db)
 rownames(mat) <- mat[, 'Package']

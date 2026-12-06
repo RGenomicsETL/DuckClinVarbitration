@@ -53,12 +53,12 @@ jobs:
           use-public-rspm: true
 
       - name: Stage native sources
-        working-directory: r/RClinVarbitration
+        working-directory: r/Rduckclinvarbitration
         run: Rscript bootstrap.R ../..
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          working-directory: r/RClinVarbitration
+          working-directory: r/Rduckclinvarbitration
           extra-packages: >-
             any::rcmdcheck,
             any::knitr,
@@ -71,5 +71,5 @@ jobs:
           dependencies: '"hard"'
 
       - name: Check package
-        working-directory: r/RClinVarbitration
+        working-directory: r/Rduckclinvarbitration
         run: make check

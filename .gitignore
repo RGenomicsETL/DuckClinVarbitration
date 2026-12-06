@@ -16,4 +16,4 @@ _site/
 cmake_build/
 configure/
 *.Rcheck
-r/RClinVarbitration/webr-repo/
+r/Rduckclinvarbitration/webr-repo/

@@ -1,4 +1,4 @@
-# Exact DuckDB engine releases with a bundled RClinVarbitration artifact.
+# Exact DuckDB engine releases with a bundled Rduckclinvarbitration artifact.
 # Releases below the stable C API floor in stable_capi.txt build
 # C_STRUCT_UNSTABLE artifacts. Releases at or above it build one stable
 # C_STRUCT artifact from the floor headers, which DuckDB negotiates for every

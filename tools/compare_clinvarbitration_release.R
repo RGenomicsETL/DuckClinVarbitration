@@ -24,7 +24,7 @@ if (!dir.exists(dirname(prefix))) stop("Output-prefix parent directory does not 
 
 library(DBI)
 library(duckdb)
-library(RClinVarbitration)
+library(Rduckclinvarbitration)
 
 candidate_path <- paste0(prefix, ".candidate.parquet")
 differences_path <- paste0(prefix, ".differences.parquet")

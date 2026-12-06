@@ -34,6 +34,6 @@ Only `duckclinvarbitration_init_c_api` (and, for the v2 host,
 checks the resulting shared object.
 
 The R front end stages the native sources and pinned headers using
-`r/RClinVarbitration/bootstrap.R` and builds artifacts offline for each
+`r/Rduckclinvarbitration/bootstrap.R` and builds artifacts offline for each
 supported DuckDB version. Its `configure` and `configure.win` use host
 `pkg-config` for libxml2 and zlib; Rtools supplies static builds on Windows.

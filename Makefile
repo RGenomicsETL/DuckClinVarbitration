@@ -27,7 +27,7 @@ test_debug: test_extension_debug
 DUCKDB_CLI ?= build/tools/duckdb
 readme: release
 	mkdir -p build/rlib
-	R CMD INSTALL --no-test-load -l build/rlib r/RClinVarbitration
+	R CMD INSTALL --no-test-load -l build/rlib r/Rduckclinvarbitration
 	R_LIBS="$(abspath build/rlib):$$R_LIBS" DUCKDB_CLI="$(abspath $(DUCKDB_CLI))" Rscript scripts/render-readme.R
 
 site:
