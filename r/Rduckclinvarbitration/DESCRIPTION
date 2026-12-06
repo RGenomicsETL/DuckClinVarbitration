@@ -28,6 +28,7 @@ Suggests:
     ducklake,
     duckdb,
     knitr,
+    openssl,
     rmarkdown,
     roxygen2,
     tinytest

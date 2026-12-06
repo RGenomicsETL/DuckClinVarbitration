@@ -1,7 +1,8 @@
-# Stable C API artifacts (ABI type C_STRUCT) cover every engine from the floor
-# release upward, so one artifact per stable generation serves engines with no
-# exact bundle entry. From the DuckDB v2.0 line onward the package also bundles
-# a dedicated C API v2 host, which resolution prefers over the floor artifact.
+# Stable C API v1 artifacts (ABI type C_STRUCT) cover every engine from the
+# floor release upward, so one artifact serves engines with no exact bundle
+# entry. For exact DuckDB v2.0.0 the package also bundles a dedicated C API v2
+# host, while non-exact v2.0+ engines fall back to the portable stable C API v1
+# floor because DuckDB requires an exact version match for V2 C API extensions.
 
 if (!requireNamespace("duckdb", quietly = TRUE)) {
   exit_file("duckdb is not installed")
@@ -42,22 +43,24 @@ expect_equal(
   floor_path
 )
 
-# A far-future engine keeps working with the newest bundled artifact.
+# A far-future engine falls back to the portable stable C API v1 floor artifact.
 expect_equal(
   rclinvarbitration_extension_path("v9.9.9", platform),
-  rclinvarbitration_extension_path(utils::tail(bundled, 1L), platform)
+  floor_path
 )
 
 if ("v2.0.0" %in% bundled) {
-  # The dedicated C API v2 host is selected for the DuckDB v2.0 line, including
-  # development builds that report a suffix.
+  # Exact v2.0.0 uses the dedicated C API v2 host; non-exact v2.0+ engines fall
+  # back to the portable stable C API v1 floor because DuckDB requires an exact
+  # version match for V2 C API extensions.
   v2_path <- normalizePath(
     file.path(root, "v2.0.0", platform, "duckclinvarbitration.duckdb_extension"),
     mustWork = TRUE
   )
   expect_equal(rclinvarbitration_extension_path("v2.0.0", platform), v2_path)
-  expect_equal(rclinvarbitration_extension_path("v2.0.0-dev83386", platform), v2_path)
-  expect_equal(rclinvarbitration_extension_path("v2.7.3", platform), v2_path)
+  expect_equal(rclinvarbitration_extension_path("v2.0.0-dev83386", platform), floor_path)
+  expect_equal(rclinvarbitration_extension_path("v2.0.1", platform), floor_path)
+  expect_equal(rclinvarbitration_extension_path("v2.7.3", platform), floor_path)
 }
 
 # An engine older than every bundled release has no artifact.

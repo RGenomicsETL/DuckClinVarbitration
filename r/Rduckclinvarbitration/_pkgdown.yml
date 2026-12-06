@@ -36,6 +36,7 @@ reference:
     contents:
       - rclinvarbitration_export_clinvarbitration_parquet
       - rclinvarbitration_reproduce_clinvarbitration_parquet
+      - rclinvarbitration_export_benchmark_handoff
       - rclinvarbitration_publish_ducklake
   - title: Schema and policy
     contents:
