@@ -1,9 +1,9 @@
 
 <!-- README.md is generated from README.Rmd using [duckknit](https://github.com/rundel/duckknit). Please edit that file. -->
 
-# DuckClinVarbitration
+# DuckClinVarbitration <img src="r/Rduckclinvarbitration/man/figures/logo.svg" align="right" height="139" alt="DuckClinVarbitration hex logo" />
 
-[![Extension CI](https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/extension.yml/badge.svg)](https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/extension.yml)
+[![Extension CI](https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/MainDistributionPipeline.yml/badge.svg)](https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/MainDistributionPipeline.yml)
 [![Site](https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/pkgdown.yaml/badge.svg)](https://rgenomicsetl.github.io/DuckClinVarbitration/)
 [![r-universe](https://rgenomicsetl.r-universe.dev/badges/Rduckclinvarbitration)](https://rgenomicsetl.r-universe.dev/Rduckclinvarbitration)
 
@@ -15,6 +15,17 @@ aggregate label is one summary of that ledger;
 from the Centre for Population Genomics, is another: an explicit policy that
 bins classifications, keeps modern evidence, lets expert panels decide and
 otherwise requires a 60/20 majority.
+
+## Install (DuckDB 2.0)
+
+Signed builds are served from the [RGenomicsETL extension repository](https://rgenomicsetl.github.io/duckdb-extensions/) (`dev` channel) and the R package from [r-universe](https://rgenomicsetl.r-universe.dev/Rduckclinvarbitration). Prebuilt ClinVar release packaging for Hugging Face is documented in [docs/publishing-hugging-face.md](docs/publishing-hugging-face.md).
+
+```sql
+SET allow_extension_repositories = 'allowed';
+CREATE EXTENSION REPOSITORY rgenomicsetl
+  WITH PREFIX 'https://rgenomicsetl.github.io/duckdb-extensions/dev';
+INSTALL AND LOAD duckclinvarbitration FROM rgenomicsetl;
+```
 
 DuckClinVarbitration runs that policy inside DuckDB. A small C extension streams
 ClinVar VCV XML and PubMed XML into relations any DuckDB client can query; the R
