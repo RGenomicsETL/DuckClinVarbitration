@@ -134,9 +134,11 @@ rclinvarbitration_extension_path <- function(
     if (!is.null(floor) && length(bundled)) {
       engine <- rclinvarbitration_release_version(duckdb_version)
       gate <- rclinvarbitration_release_version(floor)
+      # Only stable C API v1 artifacts (1.5.6 <= release < 2.0.0) are portable
+      # across newer DuckDB engines; v2.0.0 uses the exact-version V2 C API host.
       covered <- vapply(bundled, function(version) {
         release <- rclinvarbitration_release_version(version)
-        release >= gate && release <= engine
+        release >= gate && release < numeric_version("2.0.0") && release <= engine
       }, logical(1))
       candidates <- bundled[covered]
       if (length(candidates)) {
