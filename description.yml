@@ -1,3 +1,8 @@
 name: duckclinvarbitration
 version: 0.1.1.9000
+description: Stream official ClinVar VCV XML releases into relational DuckDB evidence tables
 license: GPL-2.0-or-later
+excluded_platforms: windows_amd64;windows_arm64
+maintainers:
+  - sounkou-bioinfo
+Language: C
