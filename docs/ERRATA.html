@@ -108,7 +108,7 @@ tbody td:first-child strong {
 <nav aria-label="Project">
   <p>
     <a class="project-home" href="../">DuckClinVarbitration</a>
-    <a href="../RClinVarbitration/">R package</a>
+    <a href="../Rduckclinvarbitration/">R package</a>
     <a href="./">Documentation</a>
     <a href="https://github.com/RGenomicsETL/DuckClinVarbitration">GitHub repository ↗</a>
   </p>
@@ -123,7 +123,7 @@ tbody td:first-child strong {
 <article class="">
 <nav id="TOC">
 <ul>
-<li><a href="#chp:rclinvarbitration-deviations-and-differential-audit">RClinVarbitration deviations and differential audit</a></li>
+<li><a href="#chp:rduckclinvarbitration-deviations-and-differential-audit">Rduckclinvarbitration deviations and differential audit</a></li>
 <li><a href="#chp:purpose">Purpose</a>
 <ul>
 <li><a href="#sec:deviations-from-upstream-clinvarbitration">Deviations from upstream ClinVarbitration</a></li>
@@ -151,10 +151,10 @@ tbody td:first-child strong {
 </li>
 </ul>
 </nav>
-<h1 id="chp:rclinvarbitration-deviations-and-differential-audit">RClinVarbitration deviations and differential audit</h1>
+<h1 id="chp:rduckclinvarbitration-deviations-and-differential-audit">Rduckclinvarbitration deviations and differential audit</h1>
 <!-- ERRATA.md is generated from ERRATA.Rmd. Edit the Rmd source. -->
 <h1 id="chp:purpose">Purpose</h1>
-<p>This document records where RClinVarbitration intentionally or
+<p>This document records where Rduckclinvarbitration intentionally or
 unavoidably differs from:</p>
 <ol>
 <li>Centre for Population Genomics (CPG) ClinVarbitration 2.2.11 at
@@ -164,7 +164,7 @@ classifications.</li>
 </ol>
 <p>It also reports observed differential results. A difference is not
 called a bug unless source release, code version, policy, grouping,
-coordinate rules, and output key are aligned. RClinVarbitration outputs
+coordinate rules, and output key are aligned. Rduckclinvarbitration outputs
 are alternative derived observations and are not official ClinVar
 classifications.</p>
 <h2 id="sec:deviations-from-upstream-clinvarbitration">Deviations from upstream ClinVarbitration</h2>
@@ -173,7 +173,7 @@ classifications.</p>
 <tr>
 <th align="left">Area</th>
 <th align="left">Upstream 2.2.11</th>
-<th align="left">RClinVarbitration</th>
+<th align="left">Rduckclinvarbitration</th>
 <th align="left">Status and consequence</th>
 </tr>
 </thead>
@@ -253,7 +253,7 @@ is optional enrichment, not a second public storage model.</p>
 <h2 id="sec:deviations-from-clinvar">Deviations from ClinVar</h2>
 <h3 id="sec:alternative-aggregation">Alternative aggregation</h3>
 <p>NCBI ClinVar applies its own aggregate germline classification and
-review-status rules. RClinVarbitration instead applies the pinned 2016
+review-status rules. Rduckclinvarbitration instead applies the pinned 2016
 evidence window, classification bins, exclusions, strong-review
 source-order rule, 60/20 rule, and reduced star calculation. Therefore:</p>
 <ul>
@@ -305,7 +305,7 @@ VCF emitted the same 40 AlleleIDs and identical POS/REF/ALT values on
 <code>clinvar_vcf</code> and the seven-column compatibility export follow the
 official VCF accessions. The direct upstream reproducer remains
 available when deliberate bug-for-bug comparison is required. The
-<a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-official-vcf-coordinate-audit.dcf">coordinate
+<a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-official-vcf-coordinate-audit.dcf">coordinate
 audit</a>
 records the official VCF URL, digest, release dates, and comparison
 counts.</p>
@@ -347,7 +347,7 @@ process.</p>
 <h3 id="sec:matched-march-2026-xml-and-archived-flat-files">Matched March 2026 XML and archived flat files</h3>
 <p>The strongest current differential uses the NCBI March 2026 monthly VCV
 XML and the March 2026 archived <code>submission_summary</code>/<code>variant_summary</code>
-files. Both RClinVarbitration paths used policy
+files. Both Rduckclinvarbitration paths used policy
 <code>cpg-clinvarbitration-2.2.11</code>, GRCh38, and the seven-column key
 <code>(contig, position, reference, alternate, allele_id)</code>.</p>
 <p>Source SHA-256 digests:</p>
@@ -469,15 +469,15 @@ and AlleleIDs are retained in the XML relations, but are deliberately
 absent from the top-level allele compatibility export.</p>
 <p>These are not unexplained arithmetic failures. They demonstrate that
 NCBI’s same-month XML and flat products are not row-equivalent policy
-inputs. The <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-key-difference-receipts.csv.gz">377-key
+inputs. The <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-key-difference-receipts.csv.gz">377-key
 receipt</a>
 contains the variant-summary physical line, flat-submission physical
 lines, XML record/entity ordinals, source values, outputs, and assigned
-class for every key. Detailed <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-flat-submission-receipts.csv.gz">flat
+class for every key. Detailed <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-flat-submission-receipts.csv.gz">flat
 submission</a>,
-<a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-xml-scv-receipts.csv.gz">XML SCV</a>, and <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-target-xml-entity-receipts.parquet">XML
+<a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-xml-scv-receipts.csv.gz">XML SCV</a>, and <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-target-xml-entity-receipts.parquet">XML
 entity</a>
-receipts are pinned by the <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-xml-flat-differential.dcf">differential
+receipts are pinned by the <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-xml-flat-differential.dcf">differential
 manifest</a>.</p>
 <h3 id="sec:exact-input-execution-of-pinned-upstream-2-2-11">Exact-input execution of pinned upstream 2.2.11</h3>
 <p>The upstream TSV stage at commit
@@ -491,7 +491,7 @@ on the complete seven-column key and values.</p>
 <thead>
 <tr>
 <th align="left">Metric</th>
-<th align="right">RClinVarbitration flat path</th>
+<th align="right">Rduckclinvarbitration flat path</th>
 <th align="right">Pinned upstream execution</th>
 </tr>
 </thead>
@@ -525,7 +525,7 @@ on the complete seven-column key and values.</p>
 </table>
 <p>The upstream TSV SHA-256 is
 <code>35ffe949d488b6d0a79bba3a3295e810f4b79e193ffdb5b4da15faedfe1970ee</code>. The
-<a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-flat-exact-oracle.dcf">oracle manifest</a>
+<a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-flat-exact-oracle.dcf">oracle manifest</a>
 records both input digests, producing commit, algorithm digest,
 configuration, runtime, output byte counts and digests, and comparison
 result. The executable
@@ -542,7 +542,7 @@ direct flat reproduction produced:</p>
 <thead>
 <tr>
 <th align="left">Metric</th>
-<th align="right">RClinVarbitration flat path</th>
+<th align="right">Rduckclinvarbitration flat path</th>
 <th align="right">Upstream TSV</th>
 </tr>
 </thead>
@@ -610,9 +610,9 @@ algorithm-conformance failure count.</p>
 <p>A second complete pass counted source elements in the same March XML and
 compared them with import counts. The counter is
 <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/tools/audit_xml_structure_coverage.c"><code>tools/audit_xml_structure_coverage.c</code></a>;
-the <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-xml-structure-counts.tsv">element
+the <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-xml-structure-counts.tsv">element
 receipt</a> and
-<a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/march-2026-xml-structure-coverage.dcf">coverage
+<a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/march-2026-xml-structure-coverage.dcf">coverage
 manifest</a> pin the
 source and counter digests.</p>
 <table>
@@ -690,7 +690,7 @@ GRCh38 <code>MT</code> to <code>chrM</code> export.</p>
 <p>Projection checks use real source contexts. VCV000158424/SCV000192942
 pins HPO <code>HP:0002282</code> to assertion condition 2 from the complete
 2026-07-02 release. VCV000091629/SCV000827729 pins PMID 21735045 to
-assertion 1599586 and its PubMed URL. The <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/RClinVarbitration/inst/audits/curated-projection-fixtures.dcf">fixture
+assertion 1599586 and its PubMed URL. The <a href="https://github.com/RGenomicsETL/DuckClinVarbitration/blob/main/r/Rduckclinvarbitration/inst/audits/curated-projection-fixtures.dcf">fixture
 manifest</a> records those
 expectations. These tests validate linkage only; neither a term nor a
 citation is treated as clinically relevant merely because it exists.</p>

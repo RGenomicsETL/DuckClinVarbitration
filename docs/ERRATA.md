@@ -1,11 +1,11 @@
-RClinVarbitration deviations and differential audit
+Rduckclinvarbitration deviations and differential audit
 ================
 
 <!-- ERRATA.md is generated from ERRATA.Rmd. Edit the Rmd source. -->
 
 # Purpose
 
-This document records where RClinVarbitration intentionally or
+This document records where Rduckclinvarbitration intentionally or
 unavoidably differs from:
 
 1.  Centre for Population Genomics (CPG) ClinVarbitration 2.2.11 at
@@ -15,13 +15,13 @@ unavoidably differs from:
 
 It also reports observed differential results. A difference is not
 called a bug unless source release, code version, policy, grouping,
-coordinate rules, and output key are aligned. RClinVarbitration outputs
+coordinate rules, and output key are aligned. Rduckclinvarbitration outputs
 are alternative derived observations and are not official ClinVar
 classifications.
 
 ## Deviations from upstream ClinVarbitration
 
-| Area                            | Upstream 2.2.11                                                               | RClinVarbitration                                                                          | Status and consequence                                                                                                         |
+| Area                            | Upstream 2.2.11                                                               | Rduckclinvarbitration                                                                          | Status and consequence                                                                                                         |
 |:--------------------------------|:------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------|
 | Normal input                    | NCBI `submission_summary` plus `variant_summary`                              | the same flat reports; optional complete VCV XML/XML.GZ                                    | Flat import is the compact default. XML feeds the same table with richer attributable evidence but different entity semantics. |
 | Runtime                         | Python, Pandas, Hail, Spark, Nextflow, bcftools                               | R, DuckDB SQL, package-owned C extension                                                   | Intentional implementation change; semantic parity is tested separately from performance.                                      |
@@ -45,7 +45,7 @@ is optional enrichment, not a second public storage model.
 ### Alternative aggregation
 
 NCBI ClinVar applies its own aggregate germline classification and
-review-status rules. RClinVarbitration instead applies the pinned 2016
+review-status rules. Rduckclinvarbitration instead applies the pinned 2016
 evidence window, classification bins, exclusions, strong-review
 source-order rule, 60/20 rule, and reduced star calculation. Therefore:
 
@@ -156,7 +156,7 @@ process.
 
 The strongest current differential uses the NCBI March 2026 monthly VCV
 XML and the March 2026 archived `submission_summary`/`variant_summary`
-files. Both RClinVarbitration paths used policy
+files. Both Rduckclinvarbitration paths used policy
 `cpg-clinvarbitration-2.2.11`, GRCh38, and the seven-column key
 `(contig, position, reference, alternate, allele_id)`.
 
@@ -221,7 +221,7 @@ loaded unmodified; inert Hail/loguru stand-ins allowed execution through
 post-processing. The package’s direct flat reproducer was then compared
 on the complete seven-column key and values.
 
-| Metric                               | RClinVarbitration flat path | Pinned upstream execution |
+| Metric                               | Rduckclinvarbitration flat path | Pinned upstream execution |
 |:-------------------------------------|----------------------------:|--------------------------:|
 | Rows                                 |                   4,125,389 |                 4,125,389 |
 | Shared keys                          |                   4,125,389 |                 4,125,389 |
@@ -247,7 +247,7 @@ The published upstream reference was [Zenodo
 `f7a2c7695d73b5c2d88350a38faa5122f1499a2dae27b5ed28bcf4a6a8b7c69b`). The
 direct flat reproduction produced:
 
-| Metric                                | RClinVarbitration flat path | Upstream TSV |
+| Metric                                | Rduckclinvarbitration flat path | Upstream TSV |
 |:--------------------------------------|----------------------------:|-------------:|
 | Rows                                  |                   4,125,389 |    4,135,355 |
 | Shared keys                           |                   4,118,490 |    4,118,490 |
