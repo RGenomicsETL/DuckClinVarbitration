@@ -124,6 +124,9 @@ tbody td:first-child strong {
 <article class="">
 <nav id="TOC">
 <ul>
+<li><a href="#chp:duckclinvarbitration">DuckClinVarbitration <img src="r/Rduckclinvarbitration/man/figures/logo.svg" align="right" height="139" alt="DuckClinVarbitration hex logo" /></a>
+<ul>
+<li><a href="#sec:install-duckdb-2-0">Install (DuckDB 2.0)</a></li>
 <li><a href="#sec:what-it-does-at-release-scale">What it does at release scale</a></li>
 <li><a href="#sec:one-variant-from-submissions-to-decision">One variant, from submissions to decision</a></li>
 <li><a href="#sec:literature-with-history">Literature with history</a></li>
@@ -132,9 +135,12 @@ tbody td:first-child strong {
 <li><a href="#sec:license">License</a></li>
 <li><a href="#sec:acknowledgements">Acknowledgements</a></li>
 </ul>
+</li>
+</ul>
 </nav>
 <!-- README.md is generated from README.Rmd using [duckknit](https://github.com/rundel/duckknit). Please edit that file. -->
-<p><a href="https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/extension.yml"><img src="https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/extension.yml/badge.svg" alt="Extension CI" /></a>
+<h1 id="chp:duckclinvarbitration">DuckClinVarbitration <img src="r/Rduckclinvarbitration/man/figures/logo.svg" align="right" height="139" alt="DuckClinVarbitration hex logo" /></h1>
+<p><a href="https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/MainDistributionPipeline.yml"><img src="https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/MainDistributionPipeline.yml/badge.svg" alt="Extension CI" /></a>
 <a href="https://rgenomicsetl.github.io/DuckClinVarbitration/"><img src="https://github.com/RGenomicsETL/DuckClinVarbitration/actions/workflows/pkgdown.yaml/badge.svg" alt="Site" /></a>
 <a href="https://rgenomicsetl.r-universe.dev/Rduckclinvarbitration"><img src="https://rgenomicsetl.r-universe.dev/badges/Rduckclinvarbitration" alt="r-universe" /></a></p>
 <p>ClinVar is a ledger of submissions, and they often disagree. One variant can carry a decades-old
@@ -145,6 +151,13 @@ aggregate label is one summary of that ledger;
 from the Centre for Population Genomics, is another: an explicit policy that
 bins classifications, keeps modern evidence, lets expert panels decide and
 otherwise requires a 60/20 majority.</p>
+<h2 id="sec:install-duckdb-2-0">Install (DuckDB 2.0)</h2>
+<p>Signed builds are served from the <a href="https://rgenomicsetl.github.io/duckdb-extensions/">RGenomicsETL extension repository</a> (<code>dev</code> channel) and the R package from <a href="https://rgenomicsetl.r-universe.dev/Rduckclinvarbitration">r-universe</a>. Prebuilt ClinVar release packaging for Hugging Face is documented in <a href="docs/publishing-hugging-face.md">docs/publishing-hugging-face.md</a>.</p>
+<pre><code class="language-sql">SET allow_extension_repositories = 'allowed';
+CREATE EXTENSION REPOSITORY rgenomicsetl
+  WITH PREFIX 'https://rgenomicsetl.github.io/duckdb-extensions/dev';
+INSTALL AND LOAD duckclinvarbitration FROM rgenomicsetl;
+</code></pre>
 <p>DuckClinVarbitration runs that policy inside DuckDB. A small C extension streams
 ClinVar VCV XML and PubMed XML into relations any DuckDB client can query; the R
 front end, <a href="https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/">Rduckclinvarbitration</a>,
