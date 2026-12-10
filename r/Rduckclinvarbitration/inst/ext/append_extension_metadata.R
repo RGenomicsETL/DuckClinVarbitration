@@ -27,9 +27,9 @@ options <- parse_args(args)
 required <- c("library-file", "out-file", "extension-name", "duckdb-platform", "duckdb-version", "extension-version", "abi-type")
 missing <- required[!vapply(required, function(name) nzchar(options[[name]] %||% ""), logical(1))]
 if (length(missing)) stop("missing required argument(s): ", paste(missing, collapse = ", "), call. = FALSE)
-if (!options[["abi-type"]] %in% c("C_STRUCT", "C_STRUCT_UNSTABLE")) {
+if (!identical(options[["abi-type"]], "C_STRUCT")) {
   stop(
-    "extension ABI type must be 'C_STRUCT' or 'C_STRUCT_UNSTABLE', not '",
+    "extension ABI type must be 'C_STRUCT', not '",
     options[["abi-type"]], "'",
     call. = FALSE
   )

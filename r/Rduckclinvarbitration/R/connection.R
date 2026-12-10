@@ -6,7 +6,7 @@ rclinvarbitration_normalize_duckdb_version <- function(version) {
   version <- as.character(version)
   if (length(version) != 1L || is.na(version) ||
       !grepl("^v?[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z._-]+)?$", version)) {
-    stop("DuckDB engine version must be an exact release such as 'v1.5.3'.", call. = FALSE)
+    stop("DuckDB engine version must be an exact release such as 'v1.5.6'.", call. = FALSE)
   }
   if (startsWith(version, "v")) version else paste0("v", version)
 }
@@ -65,10 +65,9 @@ rclinvarbitration_bundled_duckdb_versions <- function(root) {
   paste0("v", as.character(sort(numeric_version(sub("^v", "", versions)))))
 }
 
-# Stable C API floor declared by the vendored manifest. Artifacts bundled at or
-# above this release are ABI type C_STRUCT and load on every newer engine,
-# including the DuckDB v2.0 line; older entries are exact-version
-# C_STRUCT_UNSTABLE builds.
+# Stable C API floor declared by the vendored manifest. The package bundles one
+# C_STRUCT artifact built against v1.5.6 headers, which DuckDB negotiates on
+# v1.5.6 and every newer engine, including the DuckDB v2.0 line.
 rclinvarbitration_stable_capi_version <- function() {
   path <- system.file(
     "ext", "duckdb_capi", "stable_capi.txt", package = "Rduckclinvarbitration"
@@ -80,16 +79,12 @@ rclinvarbitration_stable_capi_version <- function() {
   rclinvarbitration_normalize_duckdb_version(lines[[1L]])
 }
 
-#' Locate a version-matched Rduckclinvarbitration DuckDB extension
+#' Locate the bundled Rduckclinvarbitration DuckDB extension
 #'
-#' Releases up to the stable C API floor are built against DuckDB's
-#' exact-version `C_STRUCT_UNSTABLE` ABI, so the package bundles one artifact per
-#' supported engine release. The floor release itself (`v1.5.6`) uses the stable
-#' `C_STRUCT` ABI, which DuckDB negotiates for every newer engine. For exact
-#' DuckDB `v2.0.0` the package also bundles a dedicated C API v2 host
-#' (`v2.0.0`, ABI type `C_STRUCT`); non-exact newer engines fall back to the
-#' newest portable stable C API v1 artifact (`< 2.0.0`) that is no newer than
-#' the running engine.
+#' The package bundles one portable `C_STRUCT` artifact built against DuckDB's
+#' stable `v1.5.6` C API. DuckDB negotiates that artifact on `v1.5.6` and every
+#' newer engine, including the DuckDB `v2.0` line. Engines older than `v1.5.6`
+#' are unsupported and raise an error.
 #'
 #' @param duckdb_version Exact DuckDB version, with or without a `v` prefix.
 #'   `NULL` selects the version reported by the installed `duckdb` package.
@@ -126,19 +121,14 @@ rclinvarbitration_extension_path <- function(
 
   path <- resolve(duckdb_version)
   if (is.null(path)) {
-    # No exact release: fall back to the newest stable C_STRUCT artifact that is
-    # no newer than the running engine. This covers engines newer than the
-    # bundled releases, such as every DuckDB v2.0 build.
     floor <- rclinvarbitration_stable_capi_version()
     bundled <- rclinvarbitration_bundled_duckdb_versions(root)
     if (!is.null(floor) && length(bundled)) {
       engine <- rclinvarbitration_release_version(duckdb_version)
       gate <- rclinvarbitration_release_version(floor)
-      # Only stable C API v1 artifacts (1.5.6 <= release < 2.0.0) are portable
-      # across newer DuckDB engines; v2.0.0 uses the exact-version V2 C API host.
       covered <- vapply(bundled, function(version) {
         release <- rclinvarbitration_release_version(version)
-        release >= gate && release < numeric_version("2.0.0") && release <= engine
+        release >= gate && release <= engine
       }, logical(1))
       candidates <- bundled[covered]
       if (length(candidates)) {
@@ -148,7 +138,8 @@ rclinvarbitration_extension_path <- function(
   }
   if (is.null(path)) {
     bundled <- rclinvarbitration_bundled_duckdb_versions(root)
-    platform_root <- file.path(root, duckdb_version)
+    floor <- rclinvarbitration_stable_capi_version()
+    platform_root <- if (!is.null(floor)) file.path(root, floor) else file.path(root, duckdb_version)
     platforms <- if (dir.exists(platform_root)) {
       list.dirs(platform_root, recursive = FALSE, full.names = FALSE)
     } else {
@@ -156,11 +147,13 @@ rclinvarbitration_extension_path <- function(
     }
     stop(
       "Rduckclinvarbitration has no artifact for DuckDB ", duckdb_version,
-      " on ", duckdb_platform, ". Bundled versions: ",
+      " on ", duckdb_platform, " (requires DuckDB >= ",
+      if (!is.null(floor)) floor else "v1.5.6",
+      "). Bundled versions: ",
       if (length(bundled)) paste(bundled, collapse = ", ") else "none",
-      "; platforms for this version: ",
+      "; platforms: ",
       if (length(platforms)) paste(platforms, collapse = ", ") else "none",
-      ". Install a release that supports this exact engine version and platform.",
+      ".",
       call. = FALSE
     )
   }

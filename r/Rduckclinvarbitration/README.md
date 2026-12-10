@@ -17,11 +17,10 @@ tracking.
 VCV XML import remains available when an analysis needs source
 observations, citations, or text that the flat reports do not carry.
 
-The package bundles DuckDB extensions for DuckDB `v1.5.0` through
-`v1.5.6`. The `v1.5.6` artifact uses DuckDB’s stable C API, so the same
-artifact also loads on the DuckDB `v2.0` line. For DuckDB `v2.0` and
-later the package also ships a dedicated stable C API v2 host, which it
-prefers. Connections must allow locally built unsigned extensions.
+The package requires `duckdb (>= 1.5.6)` and bundles one portable
+`C_STRUCT` extension built against DuckDB’s stable `v1.5.6` C API, which
+loads unchanged on DuckDB `v1.5.6` and the `v2.0` line. Connections must
+allow locally built unsigned extensions.
 
 ## Installation and platforms
 
@@ -268,7 +267,7 @@ The policy is pinned to [Centre for Population Genomics
 ClinVarbitration](https://github.com/populationgenomics/clinvarbitration)
 2.2.11 at commit `658b9f241eb2d43aa11214b153b19c1e18a16337`.
 
-|                     | Upstream 2.2.11                           | Rduckclinvarbitration                        |
+|                     | Upstream 2.2.11                           | Rduckclinvarbitration                    |
 |:--------------------|:------------------------------------------|:-----------------------------------------|
 | Primary input       | NCBI submission and variant summary files | the same two reports                     |
 | Runtime             | Python, Hail, Nextflow, bcftools          | R, DuckDB, package-owned C extension     |
@@ -298,11 +297,11 @@ contains the full counts and receipts. A published Zenodo release with
 16,865 reference-only keys used an unpinned source snapshot; it is not
 the exact-input conformance result.
 
-One deliberate edge-case difference is that Rduckclinvarbitration applies
-the qualified Illumina benign exclusion declared by upstream. At the
-pinned commit, the Python implementation’s inner-loop `continue` does
-not actually remove that submission, so compatibility here follows the
-documented policy rather than that implementation accident.
+One deliberate edge-case difference is that Rduckclinvarbitration
+applies the qualified Illumina benign exclusion declared by upstream. At
+the pinned commit, the Python implementation’s inner-loop `continue`
+does not actually remove that submission, so compatibility here follows
+the documented policy rather than that implementation accident.
 
 ## Evidence retrieval and reanalysis
 

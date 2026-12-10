@@ -21,12 +21,11 @@ Description: Joins official 'ClinVar' variant and submission reports directly
 License: GPL (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
 Imports:
-    DBI
+    DBI,
+    duckdb (>= 1.5.6)
 Suggests:
     ducklake,
-    duckdb,
     knitr,
     openssl,
     rmarkdown,
@@ -41,3 +40,4 @@ URL: https://github.com/RGenomicsETL/DuckClinVarbitration,
     https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/,
     https://rgenomicsetl.github.io/DuckClinVarbitration/
 BugReports: https://github.com/RGenomicsETL/DuckClinVarbitration/issues
+Config/roxygen2/version: 8.1.1

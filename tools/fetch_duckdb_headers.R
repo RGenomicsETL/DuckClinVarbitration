@@ -7,13 +7,8 @@
 #   Rscript tools/fetch_duckdb_headers.R --repo /path/to/duckdb --ref v1.5.6
 #
 # Unless --dest is supplied, each exact version is written below
-# duckdb_capi/<ref>/. Keep duckdb_capi/versions.txt in sync with the
-# exact versions that the R front end should build, and keep
-# duckdb_capi/stable_capi.txt pointing at the stable C API floor.
-#
-# The stable C API v2 SDK (duckdb_v2.h, duckdb_extension_v2.h) that powers the
-# optional v2 host is vendored under duckdb_capi_v2/; refresh it from the
-# revision recorded in duckdb_capi_v2/REVISION and update that manifest.
+# duckdb_capi/<ref>/. Keep duckdb_capi/versions.txt and
+# duckdb_capi/stable_capi.txt pointing at the stable C API floor (v1.5.6).
 
 args <- commandArgs(trailingOnly = TRUE)
 

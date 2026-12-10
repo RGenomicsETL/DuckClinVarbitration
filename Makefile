@@ -1,9 +1,8 @@
 .DEFAULT_GOAL := all
 PROJ_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 EXTENSION_NAME=duckclinvarbitration
-USE_UNSTABLE_C_API=1
-TARGET_DUCKDB_VERSION ?= v1.5.2
-DUCKDB_TEST_VERSION ?= 1.5.2
+USE_UNSTABLE_C_API=0
+TARGET_DUCKDB_VERSION=v1.5.6
 EXTENSION_VERSION := $(shell sed -n 's/^version:[[:space:]]*//p' description.yml)
 
 include extension-ci-tools/makefiles/c_api_extensions/base.Makefile

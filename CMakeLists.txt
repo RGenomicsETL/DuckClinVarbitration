@@ -18,12 +18,16 @@ endif()
 project(duckclinvarbitration LANGUAGES C)
 
 set(EXTENSION_NAME duckclinvarbitration CACHE STRING "DuckDB extension name")
-set(DUCKDB_EXTENSION_API_VERSION_UNSTABLE "v1.5.2" CACHE STRING "Pinned DuckDB C ABI")
+set(TARGET_DUCKDB_VERSION_MAJOR 1 CACHE STRING "DuckDB C API major version")
+set(TARGET_DUCKDB_VERSION_MINOR 5 CACHE STRING "DuckDB C API minor version")
+set(TARGET_DUCKDB_VERSION_PATCH 6 CACHE STRING "DuckDB C API patch version")
+set(DUCKDB_CAPI_VERSION
+    "v${TARGET_DUCKDB_VERSION_MAJOR}.${TARGET_DUCKDB_VERSION_MINOR}.${TARGET_DUCKDB_VERSION_PATCH}")
 
-# The C entrypoint uses the exact DuckDB headers corresponding to the binary.
-set(CAPI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/duckdb_capi/${DUCKDB_EXTENSION_API_VERSION_UNSTABLE}")
+# The C entrypoint uses the pinned stable DuckDB C API headers.
+set(CAPI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/duckdb_capi/${DUCKDB_CAPI_VERSION}")
 if(NOT EXISTS "${CAPI_DIR}/duckdb_extension.h")
-    message(FATAL_ERROR "No pinned C API headers for ${DUCKDB_EXTENSION_API_VERSION_UNSTABLE}")
+    message(FATAL_ERROR "No pinned C API headers for ${DUCKDB_CAPI_VERSION}")
 endif()
 
 # Refuse dynamic libxml2/zlib: a loadable extension must not depend on the
@@ -47,7 +51,9 @@ endif()
 target_compile_features(${EXTENSION_NAME} PRIVATE c_std_11)
 target_compile_definitions(${EXTENSION_NAME} PRIVATE
     DUCKDB_EXTENSION_NAME=duckclinvarbitration
-    DUCKDB_EXTENSION_API_VERSION_UNSTABLE=${DUCKDB_EXTENSION_API_VERSION_UNSTABLE})
+    DUCKDB_EXTENSION_API_VERSION_MAJOR=${TARGET_DUCKDB_VERSION_MAJOR}
+    DUCKDB_EXTENSION_API_VERSION_MINOR=${TARGET_DUCKDB_VERSION_MINOR}
+    DUCKDB_EXTENSION_API_VERSION_PATCH=${TARGET_DUCKDB_VERSION_PATCH})
 target_include_directories(${EXTENSION_NAME} PRIVATE "${CAPI_DIR}")
 target_link_libraries(${EXTENSION_NAME} PRIVATE LibXml2::LibXml2 ZLIB::ZLIB)
 set_target_properties(${EXTENSION_NAME} PROPERTIES C_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
