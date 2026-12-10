@@ -5,7 +5,7 @@
 - [`rclinvarbitration_download_clinvar()`](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/reference/rclinvarbitration_download_clinvar.md)
   : Download official ClinVar source files
 - [`rclinvarbitration_extension_path()`](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/reference/rclinvarbitration_extension_path.md)
-  : Locate a version-matched Rduckclinvarbitration DuckDB extension
+  : Locate the bundled Rduckclinvarbitration DuckDB extension
 - [`rclinvarbitration_enable()`](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/reference/rclinvarbitration_enable.md)
   : Enable native ClinVar and PubMed XML scanning on a DuckDB connection
 - [`rclinvarbitration_init()`](https://rgenomicsetl.github.io/DuckClinVarbitration/Rduckclinvarbitration/reference/rclinvarbitration_init.md)

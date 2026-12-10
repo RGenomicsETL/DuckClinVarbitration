@@ -1,13 +1,9 @@
-# Locate a version-matched Rduckclinvarbitration DuckDB extension
+# Locate the bundled Rduckclinvarbitration DuckDB extension
 
-Releases up to the stable C API floor are built against DuckDB's
-exact-version `C_STRUCT_UNSTABLE` ABI, so the package bundles one
-artifact per supported engine release. The floor release itself
-(`v1.5.6`) uses the stable `C_STRUCT` ABI, which DuckDB negotiates for
-every newer engine. For exact DuckDB `v2.0.0` the package also bundles a
-dedicated C API v2 host (`v2.0.0`, ABI type `C_STRUCT`); non-exact newer
-engines fall back to the newest portable stable C API v1 artifact
-(`< 2.0.0`) that is no newer than the running engine.
+The package bundles one portable `C_STRUCT` artifact built against
+DuckDB's stable `v1.5.6` C API. DuckDB negotiates that artifact on
+`v1.5.6` and every newer engine, including the DuckDB `v2.0` line.
+Engines older than `v1.5.6` are unsupported and raise an error.
 
 ## Usage
 
